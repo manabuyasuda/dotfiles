@@ -13,7 +13,6 @@ import re
 import sys
 
 from marko import Markdown
-from sudachipy import Dictionary
 
 RULE_WORDS = """さらに しかも むしろ なぜなら というのは たとえば 例を挙げると しかし だが けれども つまり すなわち 言い換えると 要するに したがって だから なお ただし そして また まず 次に そのあと 加えて""".split()
 CLAUSES = re.compile("けれども|けれど|ので|のに|ため|が")
@@ -25,12 +24,12 @@ PREDICATES = {"動詞", "形容詞", "助動詞"}
 NOUN_LEFT = {"10", "b9", "c0", "c2", "c3", "e0", "e1", "eG", "g0", "g1", "gg"}
 
 
-def prose_blocks(node, source):
+def prose_blocks(node, source, paragraphs_only=False):
     """Mask Markdown in place so parser and tokenizer offsets still refer to the file."""
     kind = type(node).__name__
     if kind == "Quote":
         return
-    if kind in {"Paragraph", "TableCell"} and node.source_span:
+    if (kind == "Paragraph" or (kind == "TableCell" and not paragraphs_only)) and node.source_span:
         base, end = node.source_span
         raw = source[base:end]
         chars = ["\n" if c == "\n" else " " for c in raw]
@@ -52,7 +51,50 @@ def prose_blocks(node, source):
         yield base, "".join(chars)
     elif isinstance(node.children, list):
         for child in node.children:
-            yield from prose_blocks(child, source)
+            yield from prose_blocks(child, source, paragraphs_only)
+
+
+def same_endings(source, line_range=None):
+    """Only report literal consecutive です。 in the same prose paragraph."""
+    starts = [0] + [m.end() for m in re.finditer("\n", source)]
+    root = Markdown(extensions=["gfm"]).parse(source)
+    quote_ends = {"「": "」", "『": "』", "“": "”", "‘": "’", '"': '"'}
+    closes = []
+    for base, text in prose_blocks(root, source, paragraphs_only=True):
+        raw = source[base : base + len(text)]
+        if re.search(r"<(?:code|pre|blockquote|q)\b", raw, re.I):
+            continue
+        previous = None
+        quoted_sentence = bool(closes)
+        start = 0
+        for pos, mark in enumerate(text):
+            if closes and mark == closes[-1]:
+                closes.pop()
+                continue
+            if mark in quote_ends:
+                closes.append(quote_ends[mark])
+            if mark not in "。！？.!?":
+                continue
+            if closes:
+                quoted_sentence = True
+                previous = None
+                continue
+            body = text[start : pos + 1]
+            left = base + start + len(body) - len(body.lstrip())
+            right = base + pos + 1
+            begin_line = bisect_right(starts, left)
+            end_line = bisect_right(starts, right - 1)
+            current = None
+            if not quoted_sentence and body.endswith("です。") and (
+                not line_range or line_range[0] <= begin_line <= end_line <= line_range[1]
+            ):
+                current = {"line": begin_line, "column": left - starts[begin_line - 1] + 1,
+                           "end_line": end_line, "text": source[left:right]}
+                if previous:
+                    yield [previous, current]
+            previous = current
+            start = pos + 1
+            quoted_sentence = False
 
 
 def load_tsutsuji():
@@ -171,6 +213,8 @@ def candidates(text, tokenize, dictionary):
 
 
 def extract(source, line_range, public):
+    from sudachipy import Dictionary
+
     dictionary = load_tsutsuji() if public else {}
     tokenize = Dictionary(dict="core").create().tokenize
     starts = [0] + [m.end() for m in re.finditer("\n", source)]
@@ -205,9 +249,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("file", type=Path)
     parser.add_argument("--lines", type=parse_range)
+    parser.add_argument("--ending-pairs-with", type=Path)
+    parser.add_argument("--draft-lines", type=parse_range)
     parser.add_argument("--no-public-dictionary", action="store_true")
     args = parser.parse_args()
-    hints = extract(
-        args.file.read_text(encoding="utf-8"), args.lines, not args.no_public_dictionary
-    )
-    print(json.dumps(list(hints), ensure_ascii=False, separators=(",", ":")))
+    source = args.file.read_text(encoding="utf-8")
+    if args.ending_pairs_with:
+        draft = args.ending_pairs_with.read_text(encoding="utf-8")
+        result = {"original": list(same_endings(source, args.lines)),
+                  "draft": list(same_endings(draft, args.draft_lines))}
+    else:
+        result = list(extract(source, args.lines, not args.no_public_dictionary))
+    print(json.dumps(result, ensure_ascii=False, separators=(",", ":")))
