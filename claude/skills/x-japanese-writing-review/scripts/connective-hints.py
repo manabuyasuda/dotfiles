@@ -109,21 +109,30 @@ def tsutsuji_spans(chunk, offset, tokens, edges, sentence_starts, dictionary):
                     break
 
 
+def sentence_chunks(text, start, end):
+    # Sudachi caps the UTF-8 size of one input. Prefer a break before the
+    # next word so a size limit cannot split a rule word just after a comma.
+    while start < end:
+        stop = min(start + 8000, end)
+        if stop < end:
+            separator = max(text.rfind(char, start, stop) for char in "、， \t　")
+            if separator >= start:
+                stop = separator + 1
+        yield start, text[start:stop]
+        start = stop
+
+
 def candidates(text, tokenize, dictionary):
     matches = defaultdict(set)
-    for start in RULE_START.finditer(text):
-        pos = start.end()
-        for word in RULE_WORDS:
-            if text.startswith(word, pos):
-                matches[pos, pos + len(word)].add("rule")
+    boundaries = set()
     starts = {start.end() for start in SENTENCE_START.finditer(text)}
     for sentence in re.finditer(r"[^。！？\n]+", text):
-        # Sudachi caps the UTF-8 size of one input. Bound even unpunctuated paragraphs.
-        for offset in range(sentence.start(), sentence.end(), 8000):
-            chunk = text[offset : min(offset + 8000, sentence.end())]
+        for offset, chunk in sentence_chunks(text, sentence.start(), sentence.end()):
             tokens = tokenize(chunk)
+            boundaries.add(offset + len(chunk))
             for token in tokens:
                 left = offset + token.begin()
+                boundaries.add(left)
                 if left in starts and token.part_of_speech()[0] == "接続詞":
                     matches[left, offset + token.end()].add("sudachi")
             predicates = {
@@ -141,6 +150,15 @@ def candidates(text, tokenize, dictionary):
                     if match[0] == "ので" and chunk.startswith(("は", "あれば"), end):
                         continue
                     matches[offset + start, offset + end].add("sudachi")
+
+    for start in RULE_START.finditer(text):
+        pos = start.end()
+        if pos not in boundaries:
+            continue
+        for word in RULE_WORDS:
+            end = pos + len(word)
+            if end in boundaries and text.startswith(word, pos):
+                matches[pos, end].add("rule")
 
     # A longer expression beginning at the same position carries more context.
     previous_end = 0
