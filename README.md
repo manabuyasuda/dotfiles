@@ -518,7 +518,7 @@ Codex CLIでは次も踏まえます。
 
 Codexは`disable-model-invocation`を解釈しないため、Codexだけは`openai.yaml`で制御します（#200で確認）。手動起動専用にするときは2ファイルを両方書き、自然言語で起動させるときは2ファイルを両方消します。`/スキル名`での手動起動は、どちらの状態でも使えます。
 
-自動起動を許すと、そのスキルのfrontmatter `description`が全セッションの初期コンテキストへ常駐します。#200はこの常駐分を約4,200字から約600字へ減らすために全スキルを手動専用にし、本文からスキル名で連鎖起動される`x-grilling`と`x-figma-implement`を例外にしました。その後、`commit-message-writer`のStep 5-6から校正に使う`x-japanese-writing-review`を3つめの例外に加え、descriptionの約240字を常駐させています。自動起動を増やすと初期コンテキストが1スキルあたり200〜300字増えるため、常駐させる価値があるスキルに限ってください。
+現在は[自作スキル6件](claude/skills/README.md)すべてで、依頼内容に応じた自動起動を許可しています。
 
 2ファイルの指定が食い違っていないかは、`scripts/check-skill-invocation.sh`が検査します。pre-commit（`lefthook.yml`の`skill-invocation-drift`）と`.github/workflows/check-skill-invocation.yml`の両方から実行されるため、片方だけを書いたままコミットするとコミットが失敗します。
 
