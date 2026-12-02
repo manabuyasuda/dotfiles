@@ -20,5 +20,5 @@ if [[ -n "$CWD" && -d "$CWD" ]]; then
   cd "$CWD" || true
 fi
 
-OUTPUT=$(bash "$CLAUDE_HOOK" 2>/dev/null || true)
+OUTPUT=$(printf '%s' "$INPUT" | bash "$CLAUDE_HOOK" 2>/dev/null || true)
 codex_io_emit_session_start "$OUTPUT"

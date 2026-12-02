@@ -39,6 +39,9 @@ fi
 
 {
   cat "$SOURCE"
+  # writable_roots は絶対パスで指定する。ホーム全体に書き込みを許可しない。
+  printf '\n[sandbox_workspace_write]\nwritable_roots = [%s]\n' \
+    "$(printf '%s' "$HOME/.local/state/agent-work" | jq -Rs .)"
   if [[ -n "$RUNTIME" ]]; then
     echo ""
     printf '%s\n' "$RUNTIME"

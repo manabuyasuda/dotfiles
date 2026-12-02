@@ -28,9 +28,7 @@
 # 対象範囲: プロジェクトルート外・作業記録ディレクトリ（explore/ plan/）
 #          配下への書き込みは常に対象外。ルート内のそれ以外（*.md を含む）が対象。
 #
-# プロジェクトルート: hook 入力の .cwd を起点に git rev-parse --show-toplevel で求める
-#          （worktree に追従する）。git 管理外なら .cwd をそのまま使う。plan/ はこの
-#          ルート直下にある前提。
+# 保存先はプロジェクト名とセッションIDから agent_work_dir で解決する。
 #
 # 終了コード:
 #   0 → 通過（対象外パス / 計画あり / 解除済み / フェイルオープン）
@@ -78,7 +76,7 @@ case "$FILE_PATH" in
   *) FILE_PATH="${CWD:-$(pwd)}/$FILE_PATH";;
 esac
 
-# プロジェクトルート（plan/ の所在）。worktree に追従させるため .cwd を起点にする。
+# プロジェクトルート。worktree に追従させるため .cwd を起点にする。
 ROOT=$(git -C "${CWD:-$(pwd)}" rev-parse --show-toplevel 2>/dev/null)
 [ -z "$ROOT" ] && ROOT="${CWD:-$(pwd)}"
 
@@ -88,9 +86,10 @@ case "$FILE_PATH" in
   *) exit 0;;
 esac
 
-# 作業記録ディレクトリ配下は常に対象外（計画ファイル自体の作成をブロックしないため）
+source "$_HOOK_DIR/../lib/agent-work.sh"
+WORK_DIR=$(agent_work_dir "$ROOT" "$SESSION_ID") || exit 0
 case "$FILE_PATH" in
-  "$ROOT"/explore/*|"$ROOT"/plan/*) exit 0;;
+  "$WORK_DIR"/plan/*|"$WORK_DIR"/explore/*) exit 0;;
 esac
 
 STATE_FILE="${TMPDIR:-/tmp}/plan-guard-${SESSION_ID}"
@@ -106,12 +105,12 @@ SESSION_START_FILE="${TMPDIR:-/tmp}/session-start-${SESSION_ID}"
 
 # このセッションの開始より後に plan/ へ書き込まれた非空ファイルがあれば「計画あり」と
 # みなす（空の .gitkeep 等は除外）。
-if [ -n "$(find "$ROOT/plan" -type f ! -empty -newer "$SESSION_START_FILE" 2>/dev/null | head -n1)" ]; then
+if [ -n "$(find "$WORK_DIR/plan" -type f ! -empty -newer "$SESSION_START_FILE" 2>/dev/null | head -n1)" ]; then
   # 計画あり → ゲート解除を記録して通過
   printf 'cleared' > "$STATE_FILE" 2>/dev/null
   exit 0
 fi
 
 # 計画なし → ハードブロック（解除は記録しない＝計画を書くまで止め続ける）
-hook_emit_decision deny PreToolUse "ERROR: この作業の計画が plan/ にありません（このセッションで plan/ へ書き込まれたファイルがありません）。WHY: 実装に着手する前にアプローチ・目的・手順を plan/ に書き出すルールです（CLAUDE.md「作業記録ディレクトリ」）。FIX: plan-writer サブエージェント（subagent_type: plan-writer）を呼び出し、plan/<task>.md を作成してから実装系の編集を再実行してください。plan-writer は背景・決定事項・未解決・ネクストアクション・完了条件の5枠テンプレを型として持ちます。explore/・plan/ への書き込みは対象外です。"
+hook_emit_decision deny PreToolUse "このセッションの計画がありません。plan-writer で $WORK_DIR/plan/ に計画を書いてから再実行してください。"
 exit 2

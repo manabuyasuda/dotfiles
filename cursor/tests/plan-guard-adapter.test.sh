@@ -7,10 +7,13 @@ SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 ADAPTER="$SCRIPT_DIR/../hooks/adapters/plan-guard.sh"
 
 ROOT=$(mktemp -d)
-mkdir -p "$ROOT/explore" "$ROOT/plan" "$ROOT/src"
+mkdir -p "$ROOT/src"
 export TMPDIR="$ROOT/tmpstate"
 mkdir -p "$TMPDIR"
 SID="cursor-test-session"
+export XDG_STATE_HOME="$ROOT/test-state"
+WORK="$XDG_STATE_HOME/agent-work/${ROOT##*/}/task--$SID"
+mkdir -p "$WORK/plan" "$WORK/explore"
 STATE="$TMPDIR/plan-guard-$SID"
 SESSION_START="$TMPDIR/session-start-$SID"
 trap 'rm -rf "$ROOT"' EXIT
@@ -23,12 +26,12 @@ FAIL=0
 # これが無いと plan-guard はフェイルオープンし、T1 が deny にならない。
 _reset() {
   rm -f "$STATE"
-  rm -f "$ROOT"/plan/* 2>/dev/null
+  rm -f "$WORK"/plan/* 2>/dev/null
   : > "$SESSION_START"
   touch -t 202001010000 "$SESSION_START"
   true
 }
-_fill_plan() { printf '計画\n' > "$ROOT/plan/task.md"; }
+_fill_plan() { printf '計画\n' > "$WORK/plan/task.md"; }
 
 _permission() {
   local json="$1"
@@ -63,7 +66,7 @@ _assert_eq "T2 plan ありは allow" \
 
 _reset
 _assert_eq "T3 plan/ への Write は allow" \
-  "$(_permission "$(_write_json "$ROOT/plan/new.md")")" "allow"
+  "$(_permission "$(_write_json "$WORK/plan/new.md")")" "allow"
 
 _reset
 _assert_eq "T4 session_id 無しは allow（フェイルオープン）" \

@@ -26,18 +26,21 @@ FAIL=0
 
 # 疑似プロジェクトルート（git 管理外 → hook は cwd フォールバックを使う）
 ROOT=$(mktemp -d)
-mkdir -p "$ROOT/explore" "$ROOT/plan" "$ROOT/src"
+mkdir -p "$ROOT/src"
 export TMPDIR="$ROOT/tmpstate"
 mkdir -p "$TMPDIR"
 trap 'rm -rf "$ROOT"' EXIT
 
 SID="testsession"
+export XDG_STATE_HOME="$ROOT/test-state"
+WORK="$XDG_STATE_HOME/agent-work/${ROOT##*/}/task--$SID"
+mkdir -p "$WORK/plan" "$WORK/explore"
 STATE="$TMPDIR/plan-guard-$SID"
 SESSION_START="$TMPDIR/session-start-$SID"
 
 _reset_state() { rm -f "$STATE"; }
 _set_state()   { printf 'cleared' > "$STATE"; }
-_empty_plan()  { rm -f "$ROOT"/plan/* "$ROOT"/plan/.[!.]* 2>/dev/null; true; }
+_empty_plan()  { rm -f "$WORK"/plan/* "$WORK"/plan/.[!.]* 2>/dev/null; true; }
 _state_exists() { [ -f "$STATE" ] && echo yes || echo no; }
 
 # 基準時刻ファイルを 2020-01-01 に固定して作る。plan/ のファイルとの新旧を
@@ -45,9 +48,9 @@ _state_exists() { [ -f "$STATE" ] && echo yes || echo no; }
 _mark_session_start() { : > "$SESSION_START"; touch -t 202001010000 "$SESSION_START"; }
 _no_session_start()   { rm -f "$SESSION_START"; }
 # セッション開始より後に書かれた計画（= このセッションで書いた計画）
-_fill_plan()       { printf '計画の中身です。十分な長さを持つ非空ファイル。\n' > "$ROOT/plan/task.md"; }
+_fill_plan()       { printf '計画の中身です。十分な長さを持つ非空ファイル。\n' > "$WORK/plan/task.md"; }
 # セッション開始より前に書かれた計画（= 過去のセッションの残骸）
-_fill_plan_stale() { _fill_plan; touch -t 201901010000 "$ROOT/plan/task.md"; }
+_fill_plan_stale() { _fill_plan; touch -t 201901010000 "$WORK/plan/task.md"; }
 
 # input JSON を組み立てる（file_path, session_id, cwd）
 _input() {  # $1=tool_name $2=file_path
@@ -113,7 +116,7 @@ _assert_eq "T3 fire-once: 一度通過後は plan 空でも通過" \
 # ---------------------------------------------------------------------------
 _reset_state; _mark_session_start; _empty_plan
 _assert_eq "T4 plan/ への書き込みは対象外 → 通過" \
-  "$(_decision "$(_input Write "$ROOT/plan/new.md")")" "none"
+  "$(_decision "$(_input Write "$WORK/plan/new.md")")" "none"
 _assert_eq "T4b 対象外パスは state を作らない（ゲート未解除のまま）" \
   "$(_state_exists)" "no"
 
@@ -122,7 +125,7 @@ _assert_eq "T4b 対象外パスは state を作らない（ゲート未解除の
 # ---------------------------------------------------------------------------
 _reset_state; _mark_session_start; _empty_plan
 _assert_eq "T5 explore/ は対象外 → 通過" \
-  "$(_decision "$(_input Write "$ROOT/explore/scan.md")")" "none"
+  "$(_decision "$(_input Write "$WORK/explore/scan.md")")" "none"
 
 # ---------------------------------------------------------------------------
 # T7: 作業記録外の *.md も対象（ユーザー選択「作業記録以外すべて」）→ deny
@@ -156,7 +159,7 @@ _assert_eq "T10 MultiEdit も対象 → deny" \
 # T11: plan に空ファイル（0byte）のみ → deny（非空ファイルを要求）
 #      .gitkeep 等のプレースホルダで「計画あり」と誤判定しないことを担保する。
 # ---------------------------------------------------------------------------
-_reset_state; _mark_session_start; _empty_plan; : > "$ROOT/plan/.gitkeep"
+_reset_state; _mark_session_start; _empty_plan; : > "$WORK/plan/.gitkeep"
 _assert_eq "T11 plan に空ファイルのみ → deny（非空を要求）" \
   "$(_decision "$(_input Write "$ROOT/src/app.ts")")" "deny"
 _empty_plan
@@ -179,6 +182,13 @@ _assert_eq "T13b フェイルオープン時は state を作らない" \
   "$(_state_exists)" "no"
 
 # ---------------------------------------------------------------------------
+_reset_state; _mark_session_start; _empty_plan
+mkdir -p "$ROOT/plan" "${WORK%/*}/other--different/plan"
+printf '別セッション' > "${WORK%/*}/other--different/plan/task.md"
+printf '旧保存先' > "$ROOT/plan/task.md"
+_assert_eq "T14 他セッションと旧保存先の計画では解除しない" \
+  "$(_decision "$(_input Write "$ROOT/src/app.ts")")" "deny"
+
 echo "----"
 printf '成功 %d / 失敗 %d\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

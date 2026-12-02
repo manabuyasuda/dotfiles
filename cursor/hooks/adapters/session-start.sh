@@ -24,7 +24,7 @@ if [[ -n "$CWD" && -d "$CWD" ]]; then
   cd "$CWD" || true
 fi
 
-OUTPUT=$(bash "$CLAUDE_HOOK" 2>/dev/null || true)
+OUTPUT=$(printf '%s' "$INPUT" | bash "$CLAUDE_HOOK" 2>/dev/null || true)
 
 if [[ -n "$OUTPUT" ]]; then
   jq -n --arg ctx "$OUTPUT" '{additional_context: $ctx}'

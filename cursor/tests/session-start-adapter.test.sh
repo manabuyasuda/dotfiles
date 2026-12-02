@@ -45,7 +45,7 @@ INIT="$TEST_TMP/init"
 mkdir -p "$INIT/node_modules"
 echo '{}' > "$INIT/package.json"
 OUT=$(_run "$INIT")
-_assert "T1 初期化済みでは出力なし" '[ -z "$OUT" ]'
+_assert "T1 セッションの記録先を通知" 'printf "%s" "$OUT" | jq -er ".additional_context" | grep -Fq -- "--$SID"'
 _assert "T2 環境変数ファイルを作成しない（ツール検出の書き出しは廃止済み）" '[ ! -e "$ENV_FILE" ]'
 
 # --- T4: 未初期化プロジェクトでは additional_context で伝える ---

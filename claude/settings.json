@@ -4,6 +4,9 @@
     "ENABLE_LSP_TOOL": "1"
   },
   "permissions": {
+    "additionalDirectories": [
+      "~/.local/state/agent-work"
+    ],
     "allow": [
       "Bash(gh pr list*)",
       "Bash(gh pr view*)",

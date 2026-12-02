@@ -46,8 +46,15 @@ test_new_environment() {
 
   run_merge "$case_root"
 
-  cmp -s "$case_root/dotfiles/codex/config.toml" "$case_root/home/.codex/config.toml" \
-    || fail "new environment should receive the dotfiles config as is"
+  local expected="$case_root/expected.toml"
+  cp "$case_root/dotfiles/codex/config.toml" "$expected"
+  cat >>"$expected" <<EOF
+
+[sandbox_workspace_write]
+writable_roots = ["$case_root/home/.local/state/agent-work"]
+EOF
+  cmp -s "$expected" "$case_root/home/.codex/config.toml" \
+    || fail "expected the dotfiles config and only the session records writable root"
 }
 
 test_preserves_codex_owned_sections_only() {
