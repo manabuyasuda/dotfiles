@@ -74,8 +74,9 @@ alwaysApply: true
 
 ## 運用
 
-- `explore/`：ファイルの探索やウェブフェッチをしたときは、`explore-writer`サブエージェントで記録してください。
-- `plan/`：何かを実施する前には、必ず`plan-writer`サブエージェントで計画ファイルを作成してください。
+- 作業記録は`~/.local/state/agent-work/<リポジトリ名>/<セッション名>--<ID>/`に置く。SessionStartが示す保存先を使う。通知がない場合は親セッションのIDを使う。そのIDを取得できなければ、一度だけ生成したUUIDで代用する。初回に作業名を決め、保存先の絶対パスを`explore-writer`と`plan-writer`の両方に渡す。
+- ファイル探索やウェブ調査をしたら、`explore-writer`で出典と発見を`explore/`に記録する。
+- 手順や判断を先に整理する必要があるときは、`plan-writer`で計画を`plan/`に記録する。合意前の案は未決事項として扱う。
 - `wiki/agent-notes/`：AIエージェントが作業をするときの推奨パターンです。作業を始める前に、作業したリポジトリの`/wiki/agent-notes/index.md`から参照・記録してください。保持するコンテキストは必要なものだけに絞ってください。ファイルが存在しない場合はスキップしてください。
 
 @~/.claude/pstack-models.md
