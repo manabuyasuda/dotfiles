@@ -28,14 +28,7 @@ claude/
 
 `/スキル名` または自然言語で呼び出す。
 
-| スキル | 呼び出し例 | 概要 |
-|---|---|---|
-| `x-code-review-judgment` | 「レビューして」「judgment review」 | AIの判断が必要なレビュー（Fowlerスメル・Standards軸・Spec軸の2軸出力） |
-| `x-code-review-static` | 「静的解析して」「static review」 | 静的解析ツールを決定論的に実行（lefthook・CI実行済みはスキップ） |
-| `x-code-review-git-history` | 「git履歴を分析して」「history review」 | ホットスポット・書き換え率・Temporal Couplingを分析 |
-| `x-japanese-reasoning-review` | 「何が言いたいのか分からない」「論点を整理して」「reasoning-review」「日本語の推論レビュー」 | 日本語のMarkdown文書の主張・根拠を段落単位で洗い出し、扱いをユーザーに質問して完成稿と変更一覧を提示（ユーザーが明示的に起動した場合のみ動作） |
-| `hotspot-refactoring` | 「hotspot」「リファクタリング提案して」 | git log の hotspot 分析・循環参照・不安定性メトリクスからリファクタリング優先候補を提案 |
-| `rebasing-feature-branch` | 「リベースして」「mainを取り込んで」 | フィーチャーブランチをベースブランチにリベースするワークフロー |
+各スキルの用途は[ローカルスキル一覧](skills/README.md)を参照してください。
 
 ### 3rd party スキル
 
@@ -110,8 +103,6 @@ cp -r .agents/skills/* .claude/skills/
 
 | エージェント | 呼び出し例 | 概要 |
 |---|---|---|
-| `critical-doc-review` | `@critical-doc-review` | ドキュメントや調査結果を批判的にレビューし、「読み手がドキュメントの目的に応じたネクストアクションに踏み出せる状態か」を検証する。問題を直すのではなく、ネクストアクションの確度を高める観点を返す。叩き台・全体像・草稿完成の節目で起動する |
-| `decompose` | `@decompose` | 計画の作成・更新時と実行前に、各ステップを独立して確認・コミットできる実行単位へ分解する |
 
 ---
 
@@ -496,7 +487,6 @@ Bashコマンド実行前の安全確認。以下をチェックする。
 ## 設定の改善タイミング
 
 セッション中に気づいた改善点は、作業したリポジトリの `wiki/agent-notes/` へ推奨パターンとして記録する。
-記録するときは `x-agent-notes` スキルを呼ぶ。
 
 ### トリガーと対応ファイル
 

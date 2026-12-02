@@ -73,13 +73,7 @@ Claude CodeとCodexでは、自動起動hookを使います（2026-10-21）。`p
 
 ## 既存のスキルとの関係
 
-| 区分 | スキル・サブエージェント | 扱い |
-|---|---|---|
-| 続けて使う | `x-japanese-writing-review`、`x-grill-me`とその起動先の`x-grilling`、`x-commit`とその起動先の`commit-message-writer`、`explore-writer`、`plan-writer` | pstackを導入しても残す |
-| pstackに同じ役割のスキルがある | `x-teach-me`、`x-disprove`、`x-code-review-judgment`、`x-code-review-static`、`x-code-review-git-history`、`critical-doc-review`、`x-test-review`、`x-grill-with-goal`、`x-check-me`、`x-agent-notes`、`decompose` | pstackを試用して、置き換えられると確かめたスキルから削除する |
-| pstackに同じ役割のスキルがない | `x-figma-extract`、`x-figma-implement`、`x-japanese-reasoning-review`、`x-why-so`、`x-cleanup-merged-branches`、`x-rebasing-feature-branch`、`verify-npm-package-security` | 残す。`x-rebasing-feature-branch`はCodexのhook（`codex/hooks/wrap/pre-tool-use.sh`）が、`verify-npm-package-security`はパッケージのインストール前に動くhookが前提にしている |
-
-試用期間は決めません。pstackのスキルで置き換えられたと判断したときに、ユーザーが削除を決めます（2026-10-21）。
+自作スキルは[スキル一覧](skills/README.md)の6件を使います。サブエージェントは `commit-message-writer`、`explore-writer`、`plan-writer`、`verify-npm-package-security` の4件を使います。Codexでは、計画の着手前に失敗の原因と予防策を検討する `pre-mortem` も使います。
 
 ## pstackの方針とdotfilesの方針が異なる点
 
