@@ -12,10 +12,10 @@ function trial(t, source, draft) {
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const path = n => join(dir, n);
   writeFileSync(path("原稿.md"), source);
-  const setDraft = value => writeFileSync(path("校正稿.md"), value);
+  const setDraft = value => writeFileSync(path("作業稿.md"), value);
   setDraft(draft);
   function run(records) {
-    const args = [cli, path("原稿.md"), path("校正稿.md")];
+    const args = [cli, path("原稿.md"), path("作業稿.md")];
     if (records) {
       writeFileSync(path("判定.json"), JSON.stringify(records));
       args.push(path("判定.json"));
