@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 // 物や方法の選択にも同じ表現を使うため、表記だけで著者への質問にはしない。
 const choice = /どちら(?:か|でも)|いずれ(?:か|でも)|どっち(?:か|でも)|(?:のうち|の中から|の中の)[^。！？]{0,24}(?:[1１一](?:人|名)|ひとり|一方|片方)|(?:両者|[2２二]者)(?:のうち)?の?(?:一方|片方)|の(?:片方|一方)が/u;
 const alternativeSubject = /(?:または|もしくは|あるいは|又は|若しくは)[^。！？]{1,40}が/u;
+const actionOrder = /[てで]から|[ただ]後[にで]|後[、，]/u;
 const states = new Set(["identified", "optional", "unresolved", "irrelevant"]);
 const sentenceId = /^S[1-9]\d*$/;
 
@@ -22,7 +23,9 @@ function candidates(file, extraFile) {
     const [, id, text] = match;
     seen.add(id);
     const foundByReader = pending.delete(id);
-    if (foundByReader || choice.test(text) || alternativeSubject.test(text)) result.push({ id, text });
+    if (foundByReader || choice.test(text) || alternativeSubject.test(text) || actionOrder.test(text)) {
+      result.push({ id, text });
+    }
   }
   if (pending.size) throw Error(`原稿にない文番号があります: ${[...pending].join(", ")}`);
   return result;
