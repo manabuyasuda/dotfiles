@@ -4,7 +4,7 @@
 
 # model と model_reasoning_effort はここに書かない。TUI の /model は選んだ値を
 # ~/.codex/config.toml へ保存するため、ここに書くと切り替えるたびに実ファイルと食い違う。
-# 起動時の既定（gpt-6.2-sol / max）は zsh/.zshrc の codex 関数が -m / -c で指定する。
+# 起動時の既定（gpt-6.2-astra / high）は zsh/.zshrc の codex 関数が -m / -c で指定する。
 model_verbosity = "low"
 model_reasoning_summary = "concise"
 
