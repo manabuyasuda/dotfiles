@@ -1,6 +1,6 @@
 # npm参照ファイル
 
-`SKILL.md`から参照されます。運用ルール（参照タイミング・正常系での独自考案禁止・問題発生時の自律対応）は`SKILL.md`の「パッケージマネージャー固有の操作は外部ファイル参照（必須ルール）」セクションに集約しています。
+[パッケージ検証の手順](../SUBAGENT.md)で使うコマンドと設定を示します。
 
 ## 1. 検出ソース
 
@@ -13,7 +13,7 @@
 |---|---|
 | 通常追加 | `npm install <pkg>@<version>` |
 | devDependency追加 | `npm install <pkg>@<version> --save-dev` |
-| 更新 | `npm update <pkg>` |
+| 更新 | `npm install <pkg>@<version>` |
 
 ## 3. lockfile生成コマンドと副作用
 
@@ -35,15 +35,7 @@ npm audit --json 2>/dev/null | jq '.metadata.vulnerabilities'
 
 実機検証済みです（npm 10系で確認しました）。
 
-## 5. 観点1の対象パッケージadvisory抽出式
-
-```bash
-npm audit --json | jq '.vulnerabilities["<pkg>"] // empty | {name, severity, via}'
-```
-
-npm v7以降の`.vulnerabilities["<pkg>"]`は`.name` / `.severity`を直接持つオブジェクトで、`.module_name`フィールドは存在しません。空のときは`empty`で何も返さないので、判定側はnull扱いで「該当advisoryなし」と読みます。
-
-## 6. 観点5のpeer現状値取得方法
+## 5. 観点5のpeer現状値取得方法
 
 ```bash
 # node_modulesがあればnpm lsで取得（トップレベル優先）
@@ -63,7 +55,7 @@ fi
 
 トップレベル優先→入れ子フォールバックの順で読みます。
 
-## 7. 設定取得方法（実効値と取得元）
+## 6. 設定取得方法（実効値と取得元）
 
 npmは多階層configをサポートし、`--location`指定でスコープ別の値を取得できます。
 
@@ -89,16 +81,16 @@ npm config get <key> --location=global
 - `save-prefix`
 - `save-exact`
 
-## 8. このパッケージマネージャー固有のエッジケース
+## 7. このパッケージマネージャー固有のエッジケース
 
 とくにありません。npmのコマンド・JSON形式は安定しています。
 
-## 9. SKILL.mdからの参照箇所
+## 8. SUBAGENT.mdからの参照箇所
 
-| SKILL.mdのStep | このファイルの参照セクション |
+| SUBAGENT.mdのStep | このファイルの参照セクション |
 |---|---|
-| Step 2-2（設定実効値） | 7. 設定取得方法 |
-| Step 3（installコマンド・audit準備） | 1, 2, 4 |
+| Step 1〜3（設定実効値） | 6. 設定取得方法 |
+| Step 1〜3（環境の特定） | 1 |
+| 判定結果（推奨コマンド） | 2 |
 | Step 5（ベースライン取得） | 3, 4 |
-| Step 6観点1（更新時CVE） | 5 |
-| Step 6観点5（peer現状値） | 6 |
+| Step 6観点5（peer現状値） | 5 |

@@ -1,6 +1,6 @@
 # yarn v2+ (Berry)参照ファイル
 
-`SKILL.md`から参照されます。運用ルール（参照タイミング・正常系での独自考案禁止・問題発生時の自律対応）は`SKILL.md`の「パッケージマネージャー固有の操作は外部ファイル参照（必須ルール）」セクションに集約しています。
+[パッケージ検証の手順](../SUBAGENT.md)で使うコマンドと設定を示します。
 
 ## 1. 検出ソース
 
@@ -39,24 +39,9 @@ yarn npm audit --recursive --json 2>/dev/null \
 
 抽出式は両形式を吸収するため`(.severity // .Severity)`を使い、`jq -s`でストリームをまとめて受けます。yarn 4.5.0の実機検証では、`{"value":"<pkg>","children":{"ID":...,"Severity":"<level>",...}}`の形を`{critical,high,moderate,low}`に正規化できることを確認しました。
 
-それでも抽出が空になる版を踏んだ場合は「baseline取得失敗」として続行し、判定表に「yarn berry audit抽出失敗」と明示します。観点1のフォールバック経路（SKILL.md Step 6.1）が発動します。
+それでも抽出が空になる版を踏んだ場合は「baseline取得失敗」として続行し、判定表に「yarn berry audit抽出失敗」と明示します。
 
-## 5. 観点1の対象パッケージadvisory抽出式
-
-```bash
-yarn npm audit --recursive --json \
-  | jq -s '[.. | objects
-           | select((.module_name // .value)=="<pkg>")
-           | {severity:(.severity // .Severity // .children.Severity)}]'
-```
-
-yarn berry 4.5.0で実機検証済みです（lodash@4.17.10で9件のadvisoryを正しく取得できることを確認しました）。
-
-判定側は配列要素の`.severity`を集計し、含まれる中でもっとも重いseverityを採用します。`"critical"`があればcritical、無くて`"high"`があればhigh、それ以外はmoderate以下扱いです。
-
-抽出結果が空配列になる場合は、yarn berryの版揺れが疑われます。SKILL.md Step 6.1のフォールバック経路で隔離tmpの`npm audit`に倒します。
-
-## 6. 観点5のpeer現状値取得方法
+## 5. 観点5のpeer現状値取得方法
 
 `yarn.lock`（v2以降の形式）はYAML風でjqでは扱えません。
 
@@ -70,7 +55,7 @@ fi
 
 yarn berryの`nodeLinker`設定によっては`node_modules`を作らない構成（Plug'n'Play）の場合があります。その場合は`npm ls`が動かないため、現状peerが取れないものとしてHOLDに倒し、ユーザーに`yarn install`かyarn固有の手段での確認を促します。
 
-## 7. 設定取得方法（実効値）
+## 6. 設定取得方法（実効値）
 
 ```bash
 yarn config get <key>
@@ -80,25 +65,25 @@ yarn config get <key>
 
 判定に使うキーは`nodeLinker`、`packageExtensions`です。
 
-`.yarnrc.yml`の静的読みもStep 2-1で行います。
+`.yarnrc.yml`の静的読みもStep 1〜3で行います。
 
-## 8. このパッケージマネージャー固有のエッジケース
+## 7. このパッケージマネージャー固有のエッジケース
 
 ### audit JSON形式が異なるバージョン
 
-Section 4に記載した通り、yarn berryは版によって`yarn npm audit --json`の出力形が変わります。Section 4の抽出式は「severity / Severity両方を`..`で拾ってgroup_by」する保守的な形にしてあるため、形式変化にある程度耐えます。ただし抽出結果が空になった場合は「baseline取得失敗」として続行し、観点1はフォールバック経路（隔離tmpの`npm audit`）を使います。
+Section 4に記載した通り、yarn berryは版によって`yarn npm audit --json`の出力形が変わります。Section 4の抽出式は「severity / Severity両方を`..`で拾ってgroup_by」する保守的な形にしてあるため、形式変化にある程度耐えます。ただし抽出結果が空になった場合は「baseline取得失敗」として続行します。
 
 ### Plug'n'Play (PnP)構成でのnode_modules不在
 
 `.yarnrc.yml`の`nodeLinker: pnp`（または未指定でberryのデフォルト）の場合、`node_modules`が存在しません。peer現状値取得は`npm ls`経由ではできず、HOLDに倒します。
 
-## 9. SKILL.mdからの参照箇所
+## 8. SUBAGENT.mdからの参照箇所
 
-| SKILL.mdのStep | このファイルの参照セクション |
+| SUBAGENT.mdのStep | このファイルの参照セクション |
 |---|---|
-| Step 2-2（設定実効値） | 7. 設定取得方法 |
-| Step 3（installコマンド・audit準備） | 1, 2, 4 |
+| Step 1〜3（設定実効値） | 6. 設定取得方法 |
+| Step 1〜3（環境の特定） | 1 |
+| 判定結果（推奨コマンド） | 2 |
 | Step 5（ベースライン取得） | 3, 4 |
-| Step 6観点1（更新時CVE） | 5 |
-| Step 6観点5（peer現状値） | 6 |
-| エッジケース（audit版揺れ・PnP） | 8 |
+| Step 6観点5（peer現状値） | 5 |
+| Step 1〜3（audit版揺れ・PnP） | 7 |

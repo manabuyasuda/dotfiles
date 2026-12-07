@@ -18,14 +18,6 @@ CODEX_TOOL_NOTE = """
 - パスが `~/.claude/` で始まる記述は、dotfiles の `setup.sh` 適用後にそのパスが存在する前提です（hooks・cache を共有）。
 """
 
-CODEX_TRANSCRIPT_NOTE = """
-## Codex での制約（transcript）
-
-Codex では Claude Code の transcript JSONL（`~/.claude/projects/`）は利用できません。
-transcript 取得ステップはスキップし、`git log`・Issue/PR・diff から「なぜ」を補完してください。
-補完できない場合は、コミット計画の「ユーザーへ確認が必要な項目」に明記してください。
-"""
-
 
 def parse_frontmatter(content: str) -> tuple[dict[str, str], str]:
     if not content.startswith("---"):
@@ -102,8 +94,6 @@ def generate_agent(agent_dir: pathlib.Path) -> pathlib.Path | None:
     description = meta.get("description") or ""
 
     instructions = expand_at_refs(body, agent_dir)
-    if name == "commit-message-writer":
-        instructions += CODEX_TRANSCRIPT_NOTE
     instructions += CODEX_TOOL_NOTE
 
     lines = [

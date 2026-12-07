@@ -340,8 +340,6 @@ Codexのhookは、TUIの`/hooks`でtrustするまで実行されません。trus
 
 サブエージェントは、CodexだけがTOML形式のため`claude/agents/*/SUBAGENT.md`から生成します。`SUBAGENT.md`を直しただけではCodexへ反映されません。
 
-`commit-message-writer`サブエージェントは、CodexではClaude Codeのtranscript JSONLを読めません。
-
 各CLIが読むパスは公式です。リンクの張り方はこのリポジトリの設定です（`setup.sh`の`SYMLINKS`、`scripts/generate-codex-agents.py`）。
 
 ## 12. エージェントがこの差分をどう使うか
