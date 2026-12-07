@@ -1,6 +1,6 @@
 # pnpm参照ファイル
 
-`SKILL.md`から参照されます。運用ルール（参照タイミング・正常系での独自考案禁止・問題発生時の自律対応）は`SKILL.md`の「パッケージマネージャー固有の操作は外部ファイル参照（必須ルール）」セクションに集約しています。
+[パッケージ検証の手順](../SUBAGENT.md)で使うコマンドと設定を示します。
 
 ## 1. 検出ソース
 
@@ -13,7 +13,7 @@
 |---|---|
 | 通常追加 | `pnpm add <pkg>@<version>` |
 | devDependency追加 | `pnpm add <pkg>@<version> -D` |
-| 更新 | `pnpm update <pkg>` |
+| 更新 | `pnpm update <pkg>@<version>` |
 
 ## 3. lockfile生成コマンドと副作用
 
@@ -35,15 +35,7 @@ pnpm audit --json 2>/dev/null | jq '.metadata.vulnerabilities'
 
 実機検証済みです（pnpm 10系で確認しました。`.metadata.vulnerabilities`構造を持ちます）。
 
-## 5. 観点1の対象パッケージadvisory抽出式
-
-```bash
-pnpm audit --json | jq '[.advisories[] | select(.module_name=="<pkg>")]'
-```
-
-pnpmは`.advisories`配列で、各要素が`.module_name`を持ちます。npmとはJSON構造が違うため、抽出式も別物です。
-
-## 6. 観点5のpeer現状値取得方法
+## 5. 観点5のpeer現状値取得方法
 
 pnpm-lock.yamlはYAML形式でjqでは扱えません。
 
@@ -59,7 +51,7 @@ node_modulesがなくlockfile直読みも必要な場合は、現状peerが取�
 
 YAMLパーサ（yq等）を別途導入してpnpm-lock.yamlを直読みする方法もありますが、本スキルでは追加依存を避けるためサポートしません。
 
-## 7. 設定取得方法（実効値）
+## 6. 設定取得方法（実効値）
 
 ```bash
 pnpm config get <key>
@@ -69,16 +61,16 @@ pnpm config get <key>
 
 判定に使うキーは`strict-peer-dependencies`、`auto-install-peers`です。
 
-## 8. このパッケージマネージャー固有のエッジケース
+## 7. このパッケージマネージャー固有のエッジケース
 
-`pnpm-workspace.yaml`が存在する場合、設定が`pnpm-workspace.yaml`の`packageExtensions`などにも書かれている可能性があります。設定キーはSKILL.mdのStep 2-1で`pnpm-workspace.yaml`を静的に読みます。
+`pnpm-workspace.yaml`が存在する場合、設定が`pnpm-workspace.yaml`の`packageExtensions`などにも書かれている可能性があります。設定キーはSUBAGENT.mdのStep 1〜3で`pnpm-workspace.yaml`を静的に読みます。
 
-## 9. SKILL.mdからの参照箇所
+## 8. SUBAGENT.mdからの参照箇所
 
-| SKILL.mdのStep | このファイルの参照セクション |
+| SUBAGENT.mdのStep | このファイルの参照セクション |
 |---|---|
-| Step 2-2（設定実効値） | 7. 設定取得方法 |
-| Step 3（installコマンド・audit準備） | 1, 2, 4 |
+| Step 1〜3（設定実効値） | 6. 設定取得方法 |
+| Step 1〜3（環境の特定） | 1 |
+| 判定結果（推奨コマンド） | 2 |
 | Step 5（ベースライン取得） | 3, 4 |
-| Step 6観点1（更新時CVE） | 5 |
-| Step 6観点5（peer現状値） | 6 |
+| Step 6観点5（peer現状値） | 5 |
