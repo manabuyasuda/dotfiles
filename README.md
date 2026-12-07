@@ -476,7 +476,6 @@ Codex CLIでは次も踏まえます。
 - 非managedのcommandフックは、TUIの`/hooks`でtrustするまで実行されません。trust状態は`[hooks.state.*]`に保存され、merge時も保持しますが、dotfilesにはコミットしません。`codex/hooks.json`やラッパを変えたあとは再trustが必要です。
 - スキルは`~/.agents/skills`（`claude/skills`へのsymlink）を読みます。Claude Codeの`~/.claude/skills`とはパスが異なります。
 - サブエージェントTOMLは`scripts/generate-codex-agents.sh`で`claude/agents/*/SUBAGENT.md`から生成します。`SUBAGENT.md`だけ直しても`~/.codex/agents`へは反映されません。
-- `commit-message-writer`はCodexではClaude Codeのtranscript JSONLを読めません（`codex/agents/commit-message-writer.toml`に制約を記載しています）。
 
 ### 変更したいとき
 
