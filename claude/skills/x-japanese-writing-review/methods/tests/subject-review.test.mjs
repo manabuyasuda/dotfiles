@@ -36,6 +36,20 @@ test("対象範囲内の選択表現を原文・文番号とともに抽出す�
   assert.deepEqual(JSON.parse(run("candidates", "").stdout), []);
 });
 
+test("順に行う動作を含む文を担当者の確認候補にする", (t) => {
+  const run = fixture(t);
+  const sentences = [
+    "テストが十分に通ったことを確認してから、本番環境に反映します。",
+    "申請を受理した後に、結果を記録します。",
+    "確認後、承認します。",
+    "最後に結果を報告します。",
+  ];
+  const numbered = sentences.map((text, i) => `S${i + 1}\tL7\t${text}`).join("\n");
+  const result = run("candidates", numbered);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout), sentences.slice(0, 3).map((text, i) => ({ id: `S${i + 1}`, text })));
+});
+
 test("欠けた原文・重複した番号の一覧を受理しない", (t) => {
   const run = fixture(t);
   for (const input of ["S1\tL1", "S1\tL1\t本文\nS1\tL2\tいずれか"]) {

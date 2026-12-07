@@ -30,7 +30,7 @@ Claude Code・Codex向けの移植版のSessionStart hookは、複数ファイ�
 
 - **計画の記録**では、手順や判断を先に整理する必要があるときに `plan-writer` を使い、セッションの作業記録の `plan/` に保存します。pstackの複数PR向けプレイブックにも計画を書く段階があります。hookとdotfilesの指示には、`poteto-mode` と `plan-writer` の呼び出し順の指定はありません。[作業記録のルール](CLAUDE.md) · [複数PRの計画手順](https://github.com/michael-denyer/pstack-claude/blob/main/skills/poteto-mode/playbooks/multi-phase-plan.md)
 - **着手前の点検**では、Codexの `pre-mortem` が、技術・運用・関係者の認識ずれから失敗の原因と予防策を洗い出します。[pre-mortemの定義](../codex/agents/pre-mortem.toml)
-- **コミット**を依頼されたら、`x-commit` が対象ファイルとメッセージを提示し、承認を受けて作成します。ブランチ整理や日本語校正など、使い続ける自作スキルも依頼内容から選べます。[自作スキル一覧](skills/README.md)
+- **コミット**を依頼されたら、`x-commit` が対象ファイルとメッセージを提示し、承認を受けて作成します。ブランチ整理や文章レビューなど、使い続ける自作スキルも依頼内容から選べます。[自作スキル一覧](skills/README.md)
 
 ## CLI別の導入と管理
 

@@ -7,7 +7,7 @@ dotfilesで管理しているCLIツールのカテゴリ別インデックス。
 | ツール | 説明 | インストール |
 |---|---|---|
 | [Knip](knip.md) | 未使用ファイル・エクスポート・依存関係を検出。不要コードの削減やプロジェクトの整理に使う | npm |
-| [textlint](textlint.md) | Markdown・テキストファイルの文章校正ツール。日本語向けプリセットと prh による表記ゆれ統一を組み合わせて使う | npm |
+| [textlint](textlint.md) | Markdownやテキストファイルの文章を検査するツール。日本語向けプリセットと prh による表記ゆれ統一を組み合わせて使う | npm |
 | [type-coverage](type-coverage.md) | TypeScriptの型カバレッジを計測。`any`型や型推論が不十分な箇所を検出し、型安全性の向上を支援する | npm |
 
 ## 依存関係・モジュール分析

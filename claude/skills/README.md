@@ -3,7 +3,7 @@
 Claude Codeから呼び出せるカスタムスキルの一覧です。
 
 - [x-cleanup-merged-branches](./x-cleanup-merged-branches/SKILL.md) — マージ済みのブランチを整理します。
-- [x-japanese-writing-review](./x-japanese-writing-review/SKILL.md) — `.md`ファイルの日本語文章を、フォーマット・文書構造・日本語表現のルールに基づいて2周レビュー・修正します。他のスキルやサブエージェントから校正を求められたとき、またはユーザーが文章レビューを依頼したときに起動します。
+- [x-japanese-writing-review](./x-japanese-writing-review/SKILL.md) — 読み手に届ける日本語の文章をレビューし、必要な修正を反映します。文書ファイルは編集担当と照合担当が2周で確認します。ユーザーやほかのスキル、サブエージェントから文章レビューを依頼されたときに起動します。
 - [x-commit](./x-commit/SKILL.md) — Gitコミットを論理単位で分割し、人とAIにとって有用なメッセージを付けて作成します。プロジェクトの規約（commitlintなど）を遵守します。
 - [x-rebasing-feature-branch](./x-rebasing-feature-branch/SKILL.md) — フィーチャーブランチをベースブランチ（main／master／developなど）にリベースし、リモートに反映するまでを1タスクとして実行します。
 - [x-grill-me](./x-grill-me/SKILL.md) — 計画や設計を質問攻めで固めたい場合にユーザーが呼ぶ入口です。`x-grilling`を起動するだけのラッパーです。
