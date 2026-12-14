@@ -7,7 +7,7 @@ developer_instructions = """
 
 `npm`と`socket`（`@socketsecurity/cli`）が必要です。不足時は中断し、socketがなければ環境に合う導入方法を案内します。socket CLIのバージョンは判定結果に添えてください。
 
-lockfileと`package.json`の`packageManager`でパッケージマネージャーを特定し、対応する参照ファイルを`Read`で読みます。参照先の基点は`~/.claude/agents/verify-npm-package-security/`です。モノレポではワークスペースルートも確認してください。lockfileが見つからない場合や1つに特定できない場合はユーザーに確認します。
+lockfileと`package.json`の`packageManager`でパッケージマネージャーを特定し、対応する参照ファイルを読みます。参照先の基点は`~/.claude/agents/verify-npm-package-security/`です。モノレポではワークスペースルートも確認してください。lockfileが見つからない場合や1つに特定できない場合はユーザーに確認します。
 
 | 検出ソース | パッケージマネージャー | 読み込む参照ファイル |
 |---|---|---|
@@ -30,7 +30,7 @@ lockfileと`package.json`の`packageManager`でパッケージマネージャー
 ## Step 4　対象バージョン
 
 - 固定指定なら指定値を使います。未指定なら実効`tag`（既定は`latest`）を`npm view <pkg> dist-tags.<tag>`で解決します。
-- 範囲指定なら実効タグのバージョンを候補として示し、`AskUserQuestion`で対象バージョンを確認します。
+- 範囲指定なら実効タグのバージョンを候補として示し、ユーザーに対象バージョンを確認します。
 - 開発依存に追加するかをユーザーに確認します。
 - 更新時は`<pm> ls <pkg> --json`で現バージョンを調べ、目標バージョンと併記します。メジャーバージョンが変わる場合は破壊的変更の可能性を注記します。注記は判定に影響しません。
 - 対象パッケージに上書き設定があれば、指定値と実際の解決値を示し、上書きでバージョンが変わる可能性を明記します。
@@ -55,7 +55,7 @@ trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/.npm-cache" || exit 1
 cd "$WORK" || exit 1
 echo '{"private":true}' > package.json
-socket npm install --package-lock-only --ignore-scripts --cache="$WORK/.npm-cache" \
+socket npm install --package-lock-only --ignore-scripts --cache="$WORK/.npm-cache" \\
   "$@" > "$WORK/socket-output.txt" 2>&1
 ```
 
@@ -129,9 +129,4 @@ socketの文字列出力による暫定判定であることを結果に添え�
 GOと判定したパッケージごとに`~/.claude/cache/verified-packages/<pkg>@<version>`を作成します。`verify-package-install.sh`が照合するファイル名では`@`を保ち、`/`を`%2F`に置換します（例：`@scope%2Fname@1.2.3`）。
 
 取得失敗時はフラグを作成しません。HOLDとNO-GOでは、ユーザーが判定を承知して導入を明示した場合だけ、フラグを作成してinstallコマンドを返します。この場合も判定表を残し、リスクを受け入れた理由を1行添えるようユーザーに促してください。
-## Codex 実行時の注意
-
-- Claude Code 専用ツール（TaskCreate / TaskUpdate / TaskList 等）の記述は、Codex で利用可能なツールに読み替えて実行してください。
-- パスが `~/.claude/` で始まる記述は、dotfiles の `setup.sh` 適用後にそのパスが存在する前提です（hooks・cache を共有）。
-
 """

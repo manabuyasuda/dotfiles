@@ -11,13 +11,6 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 AGENTS_SRC = ROOT / "claude" / "agents"
 AGENTS_DST = ROOT / "codex" / "agents"
 
-CODEX_TOOL_NOTE = """
-## Codex 実行時の注意
-
-- Claude Code 専用ツール（TaskCreate / TaskUpdate / TaskList 等）の記述は、Codex で利用可能なツールに読み替えて実行してください。
-- パスが `~/.claude/` で始まる記述は、dotfiles の `setup.sh` 適用後にそのパスが存在する前提です（hooks・cache を共有）。
-"""
-
 
 def parse_frontmatter(content: str) -> tuple[dict[str, str], str]:
     if not content.startswith("---"):
@@ -77,9 +70,9 @@ def toml_literal_multiline(value: str) -> str:
 
 
 def toml_text_block(value: str) -> str:
-    # TOML literal string: escape only """
     if '"""' in value:
         return toml_literal_multiline(value)
+    value = value.replace("\\", "\\\\")
     return f'"""\n{value}\n"""'
 
 
@@ -94,7 +87,6 @@ def generate_agent(agent_dir: pathlib.Path) -> pathlib.Path | None:
     description = meta.get("description") or ""
 
     instructions = expand_at_refs(body, agent_dir)
-    instructions += CODEX_TOOL_NOTE
 
     lines = [
         f"name = {toml_literal_multiline(name)}",
