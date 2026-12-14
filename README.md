@@ -623,6 +623,7 @@ npm run lint:fix
 
 次はdotfilesでは管理していません。新しいマシンでは手動インストールが必要です。
 
+- BetterTouchTool — [公式サイト](https://folivora.ai/downloads/)からインストールし、以後はアプリ内から更新します
 - HHKB — [キーマップ変更ツール](https://happyhackingkb.com/jp/download/#keymap)を手動インストールします。設定はステップ2を参照してください
 - OpenVPN Connect — [公式サイト](https://openvpn.net/client/)からインストールします。設定はNotionを参照してください
 - Automator（FFmpeg/ImageMagick連携）— [設定手順](https://zenn.dev/chot/articles/8d2b0e6e0f7741)を参照してください。FFmpegとImageMagickはBrewfileからインストール済みです
