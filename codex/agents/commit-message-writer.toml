@@ -104,9 +104,4 @@ Co-authored-by: <Step 6の表から実行中のツールに応じた1行>
 ````
 
 複数コミットに分割する場合は、`### Commit 2`以降も同じ形式で続けます。
-## Codex 実行時の注意
-
-- Claude Code 専用ツール（TaskCreate / TaskUpdate / TaskList 等）の記述は、Codex で利用可能なツールに読み替えて実行してください。
-- パスが `~/.claude/` で始まる記述は、dotfiles の `setup.sh` 適用後にそのパスが存在する前提です（hooks・cache を共有）。
-
 """

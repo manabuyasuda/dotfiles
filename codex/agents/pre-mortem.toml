@@ -52,9 +52,4 @@ developer_instructions = """
 ### ユーザーへ確認すべき事項
 
 人の判断によって計画が変わる事項だけを列挙します。なければ「なし」と記載します。
-## Codex 実行時の注意
-
-- Claude Code 専用ツール（TaskCreate / TaskUpdate / TaskList 等）の記述は、Codex で利用可能なツールに読み替えて実行してください。
-- パスが `~/.claude/` で始まる記述は、dotfiles の `setup.sh` 適用後にそのパスが存在する前提です（hooks・cache を共有）。
-
 """
