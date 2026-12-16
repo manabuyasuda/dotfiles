@@ -80,6 +80,15 @@ pre-commit:
           echo "$out"
           exit 1
         fi
+    japanese-writing-rule-index:
+      glob: "{claude/skills/x-japanese-writing-review/rule-*.md,claude/skills/x-japanese-writing-review/scripts/generate-rule-index.mjs}"
+      run: |
+        cd claude/skills/x-japanese-writing-review || exit 1
+        node scripts/generate-rule-index.mjs || exit 1
+        if ! git diff --quiet -- rule-index.md || ! git ls-files --error-unmatch rule-index.md >/dev/null 2>&1; then
+          echo "rule-index.mdを再生成しました。差分を確認し、一覧もステージしてください。"
+          exit 1
+        fi
     skill-invocation-drift:
       # Codex は disable-model-invocation を解釈せず agents/openai.yaml を読む。
       # 片方だけを書いた状態は、どのCLIで試すかによって自動起動する/しないが
