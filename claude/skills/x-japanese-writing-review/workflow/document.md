@@ -8,7 +8,7 @@
 
 1. 原本を控えと作業稿に複製します。相対リンクは原本からたどります。
 2. 編集と照合に別の担当を選び、両担当に指定条件と資料の絶対パスを渡します。Codexでは`fork_turns="none"`を指定します。
-3. 原文に番号を付け、担当者を確認する文を抽出します。コマンドはすべてスキルの`scripts/`で実行します。
+3. 原文に番号を付け、担当者を確認する文を抽出します。この文書に記載したコマンドはスキルの`scripts/`で実行します。
 
    ```text
    node number-sentences.mjs 控え [--lines 開始-終了] > 番号一覧
@@ -17,8 +17,8 @@
 
 ## 各周で行う検査
 
-1. 編集担当と照合担当は、それぞれ[6つのルール](review-workflow.md#ルール)と文書の全文を読みます。各周の編集前に`uv run --script connective-hints.py 作業稿 [--lines 開始-終了]`で接続表現の候補を抽出し、1周目の結果を原文の接続候補JSONとして保存します。
-2. 各担当は候補に挙がらなかった文、箇条書き、日本語のコメントも調べ、[修正前後の意味](methods/check-information-loss.md)を比べます。
+1. 編集担当と照合担当はそれぞれ、[ルール一覧と必要な本文](review.md#ルール)を使って文書の全文を点検します。各周の編集前に`uv run --script connective-hints.py 作業稿 [--lines 開始-終了]`で接続表現の候補を抽出し、1周目の結果を原文の接続候補JSONとして保存します。
+2. 各担当は候補に挙がらなかった文、箇条書き、日本語のコメントも調べ、[修正前後の意味](../methods/check-information-loss.md)を比べます。
 3. 進行役は各周の終了時に`node review-draft.mjs 控え 作業稿 [--lines 原文の開始-終了] [--keep 表記]`を実行します。維持する表記ごとに`--keep`を指定します。
 
 改称、指定範囲外の変更、誤削除があれば、該当箇所を原文に戻します。同じ表記の重複は整理できます。同じ検査の修正と再確認は各周1回までです。
@@ -38,7 +38,7 @@
 
 ### 動作の担当者
 
-追加候補があれば、両担当が挙げた原文番号をJSON配列にまとめ、`node subject-review.mjs candidates 番号一覧 追加番号JSON > 候補JSON`で候補JSONを更新します。[判定表](rule-actionable.md)に従い、候補ごとの`id`、`status`、`evidence`、`question`をJSON配列に記録します。根拠は動作ごとに引用します。
+追加候補があれば、両担当が挙げた原文番号をJSON配列にまとめ、`node subject-review.mjs candidates 番号一覧 追加番号JSON > 候補JSON`で候補JSONを更新します。[判定表](../rule/actionable.md)に従い、候補ごとの`id`、`status`、`evidence`、`question`をJSON配列に記録します。根拠は動作ごとに引用します。
 
 - 担当が未定の動作があれば`unresolved`とし、その文の全質問を1行にまとめます。
 - それ以外の判定では`question`を空文字にします。
