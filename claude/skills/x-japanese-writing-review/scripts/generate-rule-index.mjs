@@ -45,12 +45,12 @@ const lines = [
   "# ルール一覧",
 ];
 for (const [letter, category] of Object.entries(categories)) {
-  const file = `rule-${category}.md`;
-  const source = read(file);
+  const file = `${category}.md`;
+  const source = read(`rule/${file}`);
   const { title, headings, methods } = parse(source);
   const names = new Set(headings.map(({ name }) => name));
   if (!title || !names.size || names.size !== headings.length || [...methods.keys()].some(name => !names.has(name))) {
-    fail(`${file}の見出しと判定手順の対応を確認してください。`);
+    fail(`rule/${file}の見出しと判定手順の対応を確認してください。`);
   }
   lines.push("", `## [${letter} ${title}](${file})`, "");
   headings.forEach(({ name, start }, i) => {
@@ -72,7 +72,7 @@ const ids = separator < 0 ? args : args.slice(0, separator);
 const seen = new Set(separator < 0 ? [] : args.slice(separator + 1));
 const check = mode === "--check" && args.length === 0;
 const select = mode === "--read" && ids.length > 0 && (separator < 0 || seen.size > 0);
-const index = new URL("rule-index.md", root);
+const index = new URL("rule/index.md", root);
 const content = lines.join("\n") + "\n";
 const current = existsSync(index) && read(index) === content;
 if (mode === undefined) {
@@ -80,7 +80,7 @@ if (mode === undefined) {
 } else if (!check && !select) {
   fail("node scripts/generate-rule-index.mjs [--check | --read ID ... [--seen ID ...]]");
 } else if (!current) {
-  fail("rule-index.mdを更新してください。\nnode scripts/generate-rule-index.mjs");
+  fail("rule/index.mdを更新してください。\nnode scripts/generate-rule-index.mjs");
 } else if (select) {
   for (const id of [...ids, ...seen]) {
     if (!rules.has(id)) fail(`ルールID「${id}」は一覧にありません。`);
