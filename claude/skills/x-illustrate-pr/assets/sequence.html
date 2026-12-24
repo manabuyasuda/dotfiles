@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>PR</title>
+<style>
+  body { margin: 0; color: #192434; background: white; font: 600 14px/1.5 system-ui, sans-serif; }
+  main { width: fit-content; padding: 16px; }
+  ol, ul {
+    display: grid;
+    grid-template-columns: var(--tracks);
+    gap: 36px 48px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step var(--offset, 0);
+  }
+  main:has(.single) { padding: 0; }
+  .single { position: relative; width: var(--frame); }
+  .single figure { margin: 0; }
+  .single span { position: absolute; outline: 2px solid #174fc9; outline-offset: 2px; }
+  ul { gap: 16px; }
+  li { position: relative; overflow-wrap: anywhere; }
+  ol li { counter-increment: step; }
+  ol li::before { content: counter(step) ". "; font-variant-numeric: tabular-nums; }
+  ol li:not(:last-child)::after {
+    content: "↓";
+    position: absolute;
+    color: #475569;
+    font: 24px/1 system-ui, sans-serif;
+    bottom: -30px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  [data-columns="2"] li:nth-child(even)::after { content: none; }
+  [data-columns="2"] li:nth-child(odd):not(:last-child)::after {
+    content: "→";
+    top: calc(50% + 14.5px);
+    left: calc(100% + 24px);
+    bottom: auto;
+    transform: translate(-50%, -50%);
+  }
+  figure { width: var(--frame); position: relative; margin: 8px 0 0; }
+  img { display: block; width: 100%; height: auto; }
+  .pointer::after {
+    content: "";
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: 20px;
+    height: 24px;
+    transform: translate(-2px, -2px);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24'%3E%3Cpath d='M2 2 18 12 12 13 16 21 12 23 8 15 3 20Z' fill='%231844bd' stroke='white' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat;
+  }
+  table { border-spacing: 0; font: inherit; }
+  th, td { padding: 0; vertical-align: middle; }
+  th { white-space: nowrap; font-weight: 600; }
+  th[scope="row"] { text-align: left; }
+  tr > * + * { padding-left: 14px; }
+  tbody tr > * { padding-top: 14px; }
+  td figure { margin: 0 auto; }
+  footer { margin-top: 10px; text-align: right; font-size: 12px; font-weight: 400; color: #475569; }
+</style>
+<main><!-- sequence --></main>
+</html>
